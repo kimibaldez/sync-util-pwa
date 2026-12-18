@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Sync Util</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="180.png">
+<link rel="icon" href="192.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<main>
+  <header><img src="192.png" width="42" alt=""> Sync Util <small id="source"></small></header>
+  <section>
+    <small id="count"></small>
+    <h1 id="title"></h1>
+    <video playsinline controls preload="metadata" aria-label="Current video" hidden></video>
+    <input id="seek" type="range" min="0" max="15" step=".1" value="0" aria-label="Position">
+    <div class="row"><time id="elapsed"></time><time id="duration"></time></div>
+    <nav>
+      <button id="prev" aria-label="Previous track">|◀</button>
+      <button class="primary" id="play">Play</button>
+      <button id="next" aria-label="Next track">▶|</button>
+    </nav>
+    <div role="status" id="notice"></div>
+  </section>
+  <div class="row"><h2>Queue</h2><button id="demo">↻ Replay demo</button></div>
+  <div id="queue"></div>
+  <details>
+    <summary>Google Drive · <span id="library"></span></summary>
+    <p>Only the index is saved. Streaming needs a connection and a test key each launch. Keep existing file permissions.</p>
+    <label>Drive API key<input type="password" id="key" autocomplete="off" spellcheck="false"></label>
+    <label>Folder links or IDs, one per line<textarea id="folders" rows="2" spellcheck="false"></textarea></label>
+    <div class="row"><button class="primary" id="refresh">Load / refresh</button><button id="clear">Clear sources</button></div>
+    <p role="status" id="message"></p>
+    <button id="use">View saved queue</button>
+  </details>
+  <p role="alert" id="warning"></p>
+</main>
+</html>

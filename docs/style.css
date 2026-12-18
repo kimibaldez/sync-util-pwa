@@ -1,0 +1,33 @@
+* { box-sizing:border-box }
+body { background:#101c29; color:#f3f8fc; font:16px/1.5 system-ui; margin:0; color-scheme:dark }
+main { max-width:540px; margin:auto; padding:16px 16px 50px }
+header,.row,nav,button { display:flex; align-items:center; justify-content:space-between; gap:10px }
+header { font-size:22px; font-weight:700; margin-bottom:20px }
+header small { margin-left:auto }
+small { color:#5de1cf; text-transform:uppercase; font:bold 12px system-ui; letter-spacing:1.5px }
+section,details { background:#192c40; border:1px solid #30465a; border-radius:20px; padding:18px; margin-bottom:16px }
+section { background:linear-gradient(145deg,#174449,#192c40 72%) }
+h1 { margin:6px 0 14px; line-height:1.2; font-size:28px; overflow-wrap:anywhere }
+h2 { font-size:19px }
+video,input,textarea { width:100%; accent-color:#5de1cf; margin:6px 0 }
+video { aspect-ratio:16/9; background:black }
+input,textarea,button { font:inherit; border:0; border-radius:12px; padding:10px; background:#0e1b2a; color:inherit }
+input[type=range] { padding:0; height:24px; margin:0 }
+time,p,label,#notice { color:#bdd0de; font-size:14px }
+time { font-variant-numeric:tabular-nums }
+button,summary { cursor:pointer; font-weight:600; min-height:44px }
+button { background:#263e54; justify-content:center; padding:10px 14px }
+button:disabled { opacity:.5 }
+nav { justify-content:center; margin-top:14px }
+nav button { border-radius:32px; min-width:52px; height:52px }
+#play { width:42% }
+.primary { background:#5de1cf; color:#0c2330 }
+#queue { max-height:32vh; overflow:auto; margin:6px 0 20px }
+#queue button { width:100%; justify-content:flex-start; text-align:left; margin:4px 0; background:transparent }
+#queue span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#queue small:last-child { margin-left:auto }
+#queue [aria-current] { background:#1a393f; color:#66edda }
+summary { padding:10px 0 }
+details { padding:8px 14px }
+details[open] { padding-bottom:16px }
+details button { font-size:14px }
