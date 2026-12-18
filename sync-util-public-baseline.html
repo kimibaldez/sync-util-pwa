@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title></title>
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#17191b;--muted:#596069;--line:#d9dce0;--soft:#f2f3f4;--page:#e9eaec;font-family:system-ui,-apple-system,sans-serif;font-size:clamp(14px, .85rem + .23vw, 16px);color:var(--ink);background:var(--page)}
+*{box-sizing:border-box}
+body{margin:0;touch-action:pan-x pan-y}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,a,input,select,summary{outline-offset:3px}
+:focus-visible{outline:2px solid #36516d}
+button,summary,select{cursor:pointer}
+button{border:1px solid var(--line);border-radius:.6rem;background:var(--paper);min-height:2.65rem;padding:.38rem .8rem;line-height:1.15}
+button:hover:not(:disabled){background:var(--soft)}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],button[aria-selected=true],.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+:is(button[aria-pressed=true],button[aria-selected=true],.primary):hover:not(:disabled){background:#393e43}
+[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:.18em}
+h2,p{margin:0}
+h2{font-size:1rem}
+small,.muted{color:var(--muted);font-size:.82rem}
+.shell{width:min(100%,92rem);margin:auto;padding:clamp(.65rem,2.5vw,2.25rem);display:grid;gap:1rem;grid-template-columns:minmax(16rem,.8fr) minmax(0,1.6fr);grid-template-areas:"top top" "player library" "side library";grid-template-rows:auto auto 1fr;align-items:start}
+.top{grid-area:top;display:flex;justify-content:flex-end}
+.segment{display:flex;padding:.22rem;gap:.2rem;background:#dfe1e3;border:1px solid #d7d9dc;border-radius:.8rem}
+.segment button{background:transparent;border-color:transparent;min-height:2.35rem;font-size:.86rem}
+.player,.card{background:var(--paper);border:1px solid var(--line);border-radius:1rem;min-width:0}
+.player{grid-area:player;padding:clamp(.9rem,2vw,1.45rem);display:grid;gap:.95rem;box-shadow:0 3px 10px #16181a0a}
+.side{grid-area:side;display:grid;gap:.8rem;min-width:0}
+.library{grid-area:library;overflow:hidden}
+.track{display:flex;gap:.82rem;align-items:center;min-width:0}
+.note{display:grid;place-items:center;flex:none;width:2.8rem;height:2.8rem;background:var(--soft);border:1px solid var(--line);border-radius:.65rem;font-size:1.45rem}
+#now-title{font-size:clamp(1.08rem,1rem + 1vw,1.6rem);font-weight:720;line-height:1.15;overflow-wrap:anywhere}
+#now-folder{margin-top:.28rem;overflow-wrap:anywhere}
+.progress{display:grid;grid-template-columns:2.9rem minmax(0,1fr) 2.9rem;align-items:center;gap:.36rem;font-size:.78rem;font-variant-numeric:tabular-nums}
+.progress span:last-child{text-align:right}
+input[type=range]{width:100%;height:1.8rem;margin:0;accent-color:#34383d;touch-action:pan-y}
+.transport{display:grid;grid-template-columns:1.4fr 1fr 1.25fr 1fr;gap:.4rem}
+.transport button{padding-inline:.22rem}
+.volume{border-top:1px solid var(--line);padding-top:.72rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem .55rem;align-items:center}
+.volume label{font-weight:650;font-size:.88rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem}
+.volume output{font-variant-numeric:tabular-nums}
+.volume input{grid-column:1}
+.volume button{grid-column:2;grid-row:1 / 3}
+.volume button:hover{background:var(--soft)}
+details>summary{padding:.8rem .95rem;font-weight:680;min-height:2.8rem}
+details[open]>summary{border-bottom:1px solid var(--line)}
+.details-body{padding:.78rem .9rem;display:grid;gap:.65rem}
+.field{display:grid;gap:.26rem;min-width:0;font-size:.84rem;font-weight:620}
+.field input,select,.search input{width:100%;background:#fff;border:1px solid var(--line);border-radius:.58rem;padding:.55rem .62rem;min-height:2.65rem}
+.check,.actions,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.check{font-size:.84rem}
+input[type=checkbox]{width:1.12rem;height:1.12rem;margin:0;accent-color:#34383d}
+.error{color:#9a2e27}
+.sources{display:grid;gap:.24rem;max-height:20rem;overflow:auto;overscroll-behavior:contain}
+.source{min-height:2.55rem;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.26rem .4rem;background:var(--soft);border-radius:.38rem;cursor:pointer}
+.source span{overflow-wrap:anywhere;font-size:.88rem}
+.source .count{font-variant-numeric:tabular-nums}
+.filters{display:grid;gap:.65rem;padding:.9rem;border-bottom:1px solid var(--line)}
+.filters-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.55rem;align-items:end}
+.search{display:grid;grid-template-columns:auto minmax(0,1fr);min-width:0}
+.search input{border-radius:0 .58rem .58rem 0;border-left:0}
+.search button{border-radius:.58rem 0 0 .58rem;min-width:2.65rem;font-size:1.25rem;padding:.15rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr}
+.tabs button{font-size:.88rem;padding:.4rem .28rem}
+#catalog-note{line-height:1.45}
+.list{max-height:min(64vh,47rem);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+.video-panel{display:grid;gap:.55rem;min-width:0;margin:0;align-content:start}
+.video-header{display:flex;align-items:center;gap:.5rem;justify-content:space-between;min-width:0}
+.video-header span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;font-size:.87rem}
+.video-close{min-width:2.4rem;min-height:2.4rem;padding:.25rem;font-size:1.35rem}
+#music-video{display:block;width:100%;max-height:45vh;aspect-ratio:16/9;background:#121416;border-radius:.6rem;object-fit:contain}
+.video-actions{display:flex;flex-wrap:wrap;gap:.36rem}
+.video-actions button{flex:1;min-width:max-content;font-size:.82rem;padding:.35rem .5rem}
+#video-status{overflow-wrap:anywhere}
+.video-panel[data-view=mini]{position:fixed;right:max(.65rem,env(safe-area-inset-right));bottom:max(.65rem,env(safe-area-inset-bottom));width:min(22rem,calc(100% - 1.3rem));padding:.65rem;z-index:20;background:var(--paper);border:1px solid var(--line);border-radius:.85rem;box-shadow:0 6px 25px #0005}
+.video-panel[data-view=mini] #music-video{max-height:min(32vh,12rem)}
+.video-panel[data-view=mini] .video-actions button{min-width:0}
+.video-panel:fullscreen,.video-panel[data-view=fullscreen]{background:#111;color:#fff;padding:.65rem;display:flex;flex-direction:column;justify-content:center;gap:.5rem;border:0;border-radius:0}
+.video-panel[data-view=fullscreen]{position:fixed;inset:0;z-index:30;overflow:auto}
+.video-panel:fullscreen #music-video,.video-panel[data-view=fullscreen] #music-video{flex:1;min-height:0;max-height:none;aspect-ratio:auto;border-radius:0}
+.video-panel:fullscreen button,.video-panel[data-view=fullscreen] button{color:var(--ink)}
+.video-panel:fullscreen button[aria-pressed=true],.video-panel[data-view=fullscreen] button[aria-pressed=true]{background:#e5e7eb;color:#111;border-color:#e5e7eb}
+.video-panel:fullscreen #video-status,.video-panel[data-view=fullscreen] #video-status{color:#e5e7eb}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.42rem;align-items:center;padding:.24rem .65rem;border-bottom:1px solid #ebedef}
+.row:last-child{border-bottom:0}
+.row.current{background:#e9ebed}
+.pick{display:grid;grid-template-columns:1.7rem minmax(0,1fr);gap:.3rem;text-align:left;align-items:center;border:0;padding:.42rem .24rem;background:transparent;min-height:3.2rem;white-space:normal;min-width:0}
+.pick b,.pick small{display:block;overflow-wrap:anywhere}
+.pick small{margin-top:.24rem;line-height:1.2}
+.row .actions{justify-content:flex-end}
+.row .actions button{min-height:2.4rem;padding:.29rem .5rem;font-size:.8rem}
+.row .actions .remove{min-width:2.45rem;font-size:1.15rem}
+.empty{padding:1.5rem 1rem;color:var(--muted)}
+dialog{width:min(calc(100% - 1.6rem),26rem);max-height:calc(100dvh - 2rem);border:1px solid var(--line);border-radius:1rem;padding:1rem;color:var(--ink)}
+dialog::backdrop{background:#23272c88}
+#move-form{display:grid;gap:.8rem}
+#move-track{overflow-wrap:anywhere}
+#move-form .actions{justify-content:flex-end}
+.shell[data-layout=portrait]{width:min(100%,36rem);grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "player" "side" "library";grid-template-rows:auto;gap:.65rem}
+[data-layout=portrait] .list{max-height:clamp(14rem,58vh,40rem);max-height:clamp(14rem,58dvh,40rem)}
+[data-layout=portrait] input:is([type=text],[type=password]),[data-layout=portrait] select{font-size:16px}
+@media(max-width:705px){
+  .shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "player" "side" "library";grid-template-rows:auto;gap:.65rem}
+  .player{position:static}
+  .list{max-height:clamp(14rem,58vh,40rem);max-height:clamp(14rem,58dvh,40rem)}
+  input:is([type=text],[type=password]),select{font-size:16px}
+}
+@media(max-width:410px){
+  .row{grid-template-columns:minmax(0,1fr);gap:0}
+  .row .actions{padding:0 0 .2rem 2rem;justify-content:flex-start}
+  .row .actions button{min-height:2.75rem}
+  .filters-row{grid-template-columns:minmax(0,1fr)}
+  .video-actions button{flex:1}
+}
+</style>
+</head>
+<body>
+<main class="shell" id="main">
+  <header class="top">
+    <div class="segment" role="group" aria-label="Player layout">
+      <button type="button" id="portrait" aria-pressed="false">Portrait mobile</button>
+      <button type="button" id="landscape" aria-pressed="false">Landscape browser</button>
+    </div>
+  </header>
+
+  <section class="player" aria-label="Playback">
+    <div class="track">
+      <span class="note" aria-hidden="true">♫</span>
+      <div>
+        <p id="now-title" aria-live="polite">Ready to play</p>
+        <p id="now-folder" class="muted">Mount a Drive folder or add local audio or MP4 files.</p>
+      </div>
+    </div>
+    <div id="video-panel" class="video-panel" data-view="normal" hidden>
+      <div class="video-header" id="video-header" hidden>
+        <span id="video-title">Now playing</span>
+        <button type="button" class="video-close" id="video-close" aria-label="Return to normal video view" hidden>×</button>
+      </div>
+      <video id="music-video" controls playsinline preload="metadata" crossorigin="anonymous" aria-label="Current music video"></video>
+      <div class="video-actions" role="group" aria-label="Video display">
+        <button type="button" id="video-normal" aria-pressed="true">Normal</button>
+        <button type="button" id="video-fullscreen" aria-pressed="false">Fullscreen</button>
+        <button type="button" id="video-mini" aria-pressed="false">Mini window</button>
+      </div>
+      <p class="muted" id="video-status" role="status" hidden></p>
+    </div>
+    <div class="progress">
+      <span id="cur-time">0:00</span>
+      <input type="range" id="seek-slider" aria-label="Seek" min="0" max="0" value="0" step=".1" disabled>
+      <span id="tot-time">0:00</span>
+    </div>
+    <div class="transport">
+      <button id="shuffle-btn" type="button" aria-pressed="false">Shuffle</button>
+      <button id="prev-btn" type="button" aria-label="Previous track">◀◀</button>
+      <button id="play-btn" type="button" class="primary">Play</button>
+      <button id="next-btn" type="button" aria-label="Next track">▶▶</button>
+    </div>
+    <div class="volume">
+      <label for="volume-slider">Volume <output id="volume-value" for="volume-slider">100%</output></label>
+      <input type="range" id="volume-slider" min="0" max="800" value="100" step="1">
+      <button id="volume-reset" type="button" aria-label="Reset volume to 100 percent">Reset 100%</button>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Music sources">
+    <details class="card" id="source-drawer" open>
+      <summary>Add music</summary>
+      <div class="details-body">
+        <label class="field">Drive API key<input type="password" id="api-key-input" autocomplete="off" placeholder="Google Drive API key"></label>
+        <label class="field">Folder links or IDs<input type="text" id="folder-ids-input" placeholder="Separate multiple folders with commas" spellcheck="false" autocapitalize="off"></label>
+        <label class="check"><input type="checkbox" id="remember-cfg"> Save Drive settings on this device</label>
+        <button id="sync-remote-btn" type="button" class="primary">Mount Remote</button>
+        <p id="remote-status-msg" class="muted" role="status">Mount a Drive folder your API key can read.</p>
+        <div class="actions">
+          <input type="file" id="dir-input" webkitdirectory multiple hidden>
+          <input type="file" id="file-input" accept="audio/*,video/mp4,.mp4,.m4v,.dat,.bin,.log,.tmp" multiple hidden>
+          <button type="button" id="add-dir-btn">Local folder</button>
+          <button type="button" id="add-files-btn">Local files</button>
+          <button type="button" id="clear-all-btn" disabled>Clear mounts</button>
+        </div>
+      </div>
+    </details>
+    <details class="card" open>
+      <summary>Mounted Sources <small id="sources-total"></small></summary>
+      <div class="details-body">
+        <div class="actions">
+          <button type="button" id="sources-all" disabled>All folders</button>
+          <button type="button" id="sources-none" disabled>Clear selection</button>
+        </div>
+        <div class="sources" id="dirs-bar"><p class="muted">No folders mounted.</p></div>
+      </div>
+    </details>
+  </aside>
+
+  <section class="card library" aria-label="Song lists">
+    <div class="filters">
+      <div class="tabs" role="tablist" aria-label="Song lists">
+        <button type="button" id="tab-queue" role="tab" aria-selected="true" aria-controls="queue-view">Batch Queue (<span id="queue-count">0</span>)</button>
+        <button type="button" id="tab-library" role="tab" aria-selected="false" aria-controls="library-view" tabindex="-1">Indexed Files (<span id="lib-count">0</span>)</button>
+      </div>
+      <div class="filters-row">
+        <div class="search">
+          <button type="button" id="clear-search" aria-label="Clear song search">×</button>
+          <input type="text" id="search-input" aria-label="Search by song name or folder" placeholder="Search name or folder" autocomplete="off">
+        </div>
+        <label class="field">Song Message<select id="message-filter"><option value="">All messages</option></select></label>
+      </div>
+      <details id="catalog-settings">
+        <summary>Song Message source</summary>
+        <div class="details-body">
+          <p class="muted" id="catalog-note" role="status">Import a Song Directory CSV or enter a spreadsheet ID to load song tags.</p>
+          <label class="field">Song Directory spreadsheet ID<input type="text" id="sheet-id" placeholder="Optional spreadsheet ID" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+          <div class="actions">
+            <a id="sheet-link" target="_blank" rel="noopener noreferrer" hidden>Open song directory</a>
+            <button type="button" id="refresh-sheet">Refresh from Sheet</button>
+            <button type="button" id="load-sheet-csv" title="Import the Song Directory tab downloaded as CSV">Load Sheet CSV</button>
+            <input type="file" id="sheet-csv" accept=".csv,text/csv" hidden>
+          </div>
+          <label class="field">Google OAuth client ID<input type="text" id="oauth-client" placeholder="Required for a private live Sheet" spellcheck="false" autocapitalize="off"></label>
+          <button type="button" id="connect-sheet">Connect private Sheet</button>
+        </div>
+      </details>
+    </div>
+    <div id="queue-view" class="list" role="tabpanel" aria-labelledby="tab-queue" tabindex="0"></div>
+    <div id="library-view" class="list" role="tabpanel" aria-labelledby="tab-library" tabindex="0" hidden></div>
+  </section>
+</main>
+
+<dialog id="move-dialog" aria-labelledby="move-title">
+  <form id="move-form">
+    <h2 id="move-title">Move prioritized song</h2>
+    <p id="move-track"></p>
+    <label class="field">Position<select id="move-position">
+      <option value="top">Top of prioritized songs</option>
+      <option value="bottom">Bottom of prioritized songs</option>
+      <option value="before">Before another prioritized song</option>
+      <option value="after">After another prioritized song</option>
+      <option value="regular">Restore original queue position</option>
+    </select></label>
+    <label class="field" id="move-target-field" hidden>Other prioritized song<select id="move-target"></select></label>
+    <div class="actions">
+      <button type="button" id="move-cancel">Cancel</button>
+      <button class="primary" type="submit">Move</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const readSetting = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
+const saveSetting = (key, value) => {
+  try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch (_) {}
+};
+
+const layoutQuery = matchMedia('(max-width: 705px), (orientation: portrait) and (max-width: 960px)');
+let savedLayout = readSetting('sync_util_layout');
+function applyLayout() {
+  const layout = savedLayout || (layoutQuery.matches ? 'portrait' : 'landscape');
+  $('main').dataset.layout = layout;
+  for (const name of ['portrait', 'landscape']) $(name).setAttribute('aria-pressed', name === layout);
+}
+for (const name of ['portrait', 'landscape']) {
+  $(name).onclick = () => { savedLayout = name; saveSetting('sync_util_layout', name); applyLayout(); };
+}
+if (layoutQuery.addEventListener) layoutQuery.addEventListener('change', applyLayout);
+else layoutQuery.addListener(applyLayout);
+applyLayout();
+
+document.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey) event.preventDefault();
+}, { passive: false });
+document.addEventListener('gesturestart', event => event.preventDefault(), { passive: false });
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && ['+', '=', '-', '0', 'Add', 'Subtract'].includes(event.key)) {
+    event.preventDefault();
+  }
+});
+
+const apiKeyInput = $('api-key-input');
+const folderIdsInput = $('folder-ids-input');
+const rememberCfg = $('remember-cfg');
+apiKeyInput.value = readSetting('wdi_cfg_k') || '';
+const previousFolders = readSetting('wdi_cfg_f');
+folderIdsInput.value = previousFolders || '';
+rememberCfg.checked = Boolean(apiKeyInput.value || previousFolders);
+function persistDriveConfig() {
+  saveSetting('wdi_cfg_k', rememberCfg.checked ? apiKeyInput.value.trim() : '');
+  saveSetting('wdi_cfg_f', rememberCfg.checked ? folderIdsInput.value.trim() : '');
+}
+rememberCfg.onchange = persistDriveConfig;
+apiKeyInput.onchange = persistDriveConfig;
+folderIdsInput.onchange = persistDriveConfig;
+
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+const AUDIO_EXT = /\.(mp3|m4a|flac|wav|ogg|aac|opus|aif|aiff|alac|wma|weba|dat|bin|log|tmp)$/i;
+const VIDEO_EXT = /\.(mp4|m4v)$/i;
+const songs = new Map();
+let queueOrder = [];
+let priority = [];
+const removed = new Set();
+const enabledSources = new Set();
+let history = [];
+let current = null;
+let shuffle = false;
+let displayTab = 'queue';
+let mountFetch;
+const sortSongs = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }) || a.path.localeCompare(b.path);
+const videoFile = (name, mime) => mime === 'video/mp4' || VIDEO_EXT.test(name);
+const mediaFile = (name, mime) => videoFile(name, mime) || mime?.startsWith('audio/') || AUDIO_EXT.test(name);
+const mediaName = name => name.replace(AUDIO_EXT, '').replace(VIDEO_EXT, '');
+
+function shuffleOrder(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function rotateAfter(order, id) {
+  const index = order.indexOf(id);
+  return index < 0 ? order : [...order.slice(index + 1), ...order.slice(0, index + 1)];
+}
+const messageFilter = $('message-filter');
+const searchInput = $('search-input');
+const tagsFor = song => catalog.get(song.remoteId) || [];
+function playable(song) {
+  return enabledSources.has(song.sourceId)
+    && (!messageFilter.value || tagsFor(song).includes(messageFilter.value));
+}
+function playableId(id) {
+  const song = songs.get(id);
+  return Boolean(song && playable(song));
+}
+function matchesSearch(song) {
+  const search = searchInput.value.trim().toLocaleLowerCase();
+  return !search || song.name.toLocaleLowerCase().includes(search) || song.path.toLocaleLowerCase().includes(search);
+}
+function nextId() {
+  const first = priority.find(playableId);
+  if (first) return first;
+  const regular = queueOrder.find(id => current?.id !== id && !removed.has(id) && playableId(id));
+  return regular || (current && !removed.has(current.id) && playable(current) ? current.id : null);
+}
+function playNext() {
+  const id = nextId();
+  if (id) selectTrack(id);
+  else { stopPlayback(); renderUI(); }
+}
+function playPrevious() {
+  if (!current) return;
+  const previous = history.findLastIndex
+    ? history.findLastIndex(playableId)
+    : history.map(playableId).lastIndexOf(true);
+  if (playbackTime() > 3 || previous < 0) { seek(0); return; }
+  const id = history[previous];
+  history = history.slice(0, previous);
+  selectTrack(id, false);
+}
+function selectTrack(id, remember = true) {
+  const song = songs.get(id);
+  if (!song || !playable(song)) return;
+  if (current?.id !== id && current && remember) history.push(current.id);
+  const wasPriority = priority.includes(id);
+  priority = priority.filter(item => item !== id);
+  removed.delete(id);
+  queueOrder = wasPriority ? [...queueOrder.filter(item => item !== id), id] : rotateAfter(queueOrder, id);
+  current = song;
+  loadTrack(song);
+}
+function addTracks(tracks) {
+  const priorSources = new Set([...songs.values()].map(song => song.sourceId));
+  const added = [];
+  for (const track of tracks) {
+    const existing = songs.get(track.id);
+    if (existing) {
+      if (track.apiKey) existing.apiKey = track.apiKey;
+      continue;
+    }
+    if (!priorSources.has(track.sourceId)) enabledSources.add(track.sourceId);
+    songs.set(track.id, track);
+    added.push(track);
+  }
+  if (shuffle) queueOrder.push(...shuffleOrder(added.map(song => song.id)));
+  else queueOrder = rotateAfter([...songs.values()].sort(sortSongs).map(song => song.id), current?.id);
+  renderSources();
+  renderUI();
+  return added.length;
+}
+
+function driveFolder(raw) {
+  const id = raw.match(/\/folders\/([A-Za-z\d_-]+)/)?.[1]
+    || raw.match(/[?&]id=([A-Za-z\d_-]+)/)?.[1] || raw;
+  if (!/^[A-Za-z\d_-]+$/.test(id)) throw Error('Enter valid Drive folder links or IDs.');
+  return id;
+}
+async function getJson(url, options = {}) {
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    const error = new Error('Google returned HTTP ' + response.status + '.');
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
+}
+function remoteMediaUrl(track) {
+  return 'https://www.googleapis.com/drive/v3/files/' + track.remoteId + '?'
+    + new URLSearchParams({ alt: 'media', key: track.apiKey, supportsAllDrives: 'true' });
+}
+async function collectDriveFolder(id, folders, key, signal, seen, tracks) {
+  if (seen.has(id)) return;
+  seen.add(id);
+  let pageToken;
+  do {
+    const params = new URLSearchParams({
+      q: "'" + id + "' in parents and trashed = false", key,
+      fields: 'nextPageToken,incompleteSearch,files(id,name,mimeType)', pageSize: '1000',
+      supportsAllDrives: 'true', includeItemsFromAllDrives: 'true', orderBy: 'name'
+    });
+    if (pageToken) params.set('pageToken', pageToken);
+    const data = await getJson('https://www.googleapis.com/drive/v3/files?' + params, { signal });
+    if (data.incompleteSearch) throw Error('Drive returned an incomplete folder index.');
+    for (const entry of data.files || []) {
+      if (entry.mimeType === FOLDER_MIME) {
+        await collectDriveFolder(entry.id, [...folders, { id: entry.id, name: entry.name }], key, signal, seen, tracks);
+      } else if (mediaFile(entry.name, entry.mimeType)) {
+        tracks.push({
+          id: 'remote-' + entry.id, remoteId: entry.id, apiKey: key,
+          name: mediaName(entry.name), video: videoFile(entry.name, entry.mimeType), folders, sourceId: id,
+          path: folders.map(folder => folder.name).join(' / ')
+        });
+      }
+    }
+    pageToken = data.nextPageToken;
+  } while (pageToken);
+}
+function setMountStatus(message, error = false) {
+  $('remote-status-msg').textContent = message;
+  $('remote-status-msg').classList.toggle('error', error);
+}
+async function mountRemote() {
+  const key = apiKeyInput.value.trim();
+  const raw = folderIdsInput.value.trim().split(/[\n,]+/).map(value => value.trim()).filter(Boolean);
+  if (!key || !raw.length) { setMountStatus('Enter your Drive API key and at least one folder link or ID.', true); return; }
+  let roots;
+  try { roots = [...new Set(raw.map(driveFolder))]; }
+  catch (error) { setMountStatus(error.message, true); return; }
+
+  persistDriveConfig();
+  const controller = new AbortController();
+  mountFetch = controller;
+  const mount = $('sync-remote-btn');
+  mount.disabled = true;
+  mount.textContent = 'Indexing…';
+  setMountStatus('Scanning Drive folders and subfolders…');
+  renderUI();
+  const tracks = [];
+  const failures = [];
+  const seen = new Set();
+  for (const rootId of roots) {
+    if (controller.signal.aborted) break;
+    const before = tracks.length;
+    try {
+      const meta = await getJson('https://www.googleapis.com/drive/v3/files/' + rootId
+        + '?' + new URLSearchParams({ fields: 'name,mimeType', supportsAllDrives: 'true', key }), { signal: controller.signal });
+      if (meta.mimeType !== FOLDER_MIME) throw Error('This Drive ID does not point to a folder.');
+      await collectDriveFolder(rootId, [{ id: rootId, name: meta.name }], key, controller.signal, seen, tracks);
+    } catch (error) {
+      if (!controller.signal.aborted) failures.push('Folder ' + rootId.slice(0, 8) + '…: ' + error.message);
+      if (tracks.length > before) failures.push('Accessible files from that folder were kept.');
+    }
+  }
+  if (!controller.signal.aborted) {
+    const added = addTracks(tracks);
+    const text = added ? added + ' new audio/video files indexed.' : tracks.length ? 'These songs are already indexed.' : 'No audio or MP4 files indexed.';
+    setMountStatus([text, ...failures].join(' '), Boolean(failures.length));
+    if (added && $('main').dataset.layout === 'portrait' && !failures.length) $('source-drawer').open = false;
+  }
+  if (mountFetch === controller) {
+    mountFetch = null;
+    mount.disabled = false;
+    mount.textContent = 'Mount Remote';
+    renderUI();
+  }
+}
+$('sync-remote-btn').onclick = mountRemote;
+
+function addLocal(files) {
+  const tracks = [];
+  for (const file of files) {
+    if (!mediaFile(file.name, file.type)) continue;
+    const relative = file.webkitRelativePath || file.name;
+    const names = relative.includes('/') ? relative.split('/').slice(0, -1) : ['Local files'];
+    const folders = names.map((name, i) => ({ id: 'local:' + names.slice(0, i + 1).join('/'), name }));
+    tracks.push({
+      id: 'local:' + relative + ':' + file.size + ':' + file.lastModified,
+      file, name: mediaName(file.name), video: videoFile(file.name, file.type), folders,
+      sourceId: folders[folders.length - 1].id, path: names.join(' / ')
+    });
+  }
+  const added = addTracks(tracks);
+  setMountStatus(added ? added + ' local audio/video files indexed.'
+    : tracks.length ? 'These local files are already indexed.' : 'No audio or MP4 files found.');
+}
+for (const [button, picker] of [['add-dir-btn', 'dir-input'], ['add-files-btn', 'file-input']]) {
+  $(button).onclick = () => $(picker).click();
+  $(picker).onchange = event => { addLocal(event.target.files); event.target.value = ''; };
+}
+$('clear-all-btn').onclick = () => {
+  mountFetch?.abort();
+  stopPlayback();
+  songs.clear();
+  enabledSources.clear();
+  removed.clear();
+  history = [];
+  queueOrder = [];
+  priority = [];
+  current = null;
+  setMountStatus('All mounts cleared.');
+  renderSources();
+  renderUI();
+};
+
+function renderSources() {
+  const roots = new Map();
+  for (const song of songs.values()) {
+    let branch = roots;
+    for (const folder of song.folders) {
+      if (!branch.has(folder.id)) branch.set(folder.id, {
+        ...folder, count: 0, leaves: new Set(), children: new Map()
+      });
+      const node = branch.get(folder.id);
+      node.count++;
+      node.leaves.add(song.sourceId);
+      branch = node.children;
+    }
+  }
+  const bar = $('dirs-bar');
+  const focusedId = bar.contains(document.activeElement) ? document.activeElement.dataset.sourceId : null;
+  const fragment = document.createDocumentFragment();
+  let selected = 0;
+  for (const song of songs.values()) if (enabledSources.has(song.sourceId)) selected++;
+  $('sources-total').textContent = songs.size ? '(' + selected + ' / ' + songs.size + ' songs)' : '';
+  function draw(nodes, depth) {
+    for (const node of [...nodes.values()].sort((a, b) => a.name.localeCompare(b.name))) {
+      const label = document.createElement('label');
+      label.className = 'source';
+      label.style.marginInlineStart = Math.min(depth, 5) * .7 + 'rem';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.dataset.sourceId = node.id;
+      const count = [...node.leaves].filter(id => enabledSources.has(id)).length;
+      checkbox.checked = count === node.leaves.size;
+      checkbox.indeterminate = count > 0 && !checkbox.checked;
+      checkbox.onchange = () => {
+        for (const id of node.leaves) {
+          if (checkbox.checked) enabledSources.add(id);
+          else enabledSources.delete(id);
+        }
+        renderSources();
+        renderUI();
+      };
+      const name = document.createElement('span');
+      name.textContent = node.name;
+      const total = document.createElement('small');
+      total.className = 'count';
+      total.textContent = node.count;
+      label.append(checkbox, name, total);
+      fragment.append(label);
+      draw(node.children, depth + 1);
+    }
+  }
+  if (roots.size) draw(roots, 0);
+  else {
+    const hint = document.createElement('p');
+    hint.className = 'muted';
+    hint.textContent = 'No folders mounted.';
+    fragment.append(hint);
+  }
+  bar.replaceChildren(fragment);
+  if (focusedId) [...bar.querySelectorAll('input')].find(el => el.dataset.sourceId === focusedId)?.focus();
+  $('sources-all').disabled = !songs.size || selected === songs.size;
+  $('sources-none').disabled = selected === 0;
+}
+$('sources-all').onclick = () => {
+  for (const song of songs.values()) enabledSources.add(song.sourceId);
+  renderSources();
+  renderUI();
+};
+$('sources-none').onclick = () => { enabledSources.clear(); renderSources(); renderUI(); };
+
+let context;
+let gain;
+let limiter;
+let source;
+let buffer;
+let offset = 0;
+let startedAt = 0;
+let state = 'idle';
+let playbackError = '';
+let request;
+let ticking;
+let scrubbing = false;
+let volume = 100;
+const videoPanel = $('video-panel');
+const video = $('music-video');
+let videoTrack = null;
+let videoNode;
+let videoObjectUrl;
+let videoFallback = false;
+let videoFallbackPending = false;
+let videoAttempt = 0;
+
+function showVideoStatus(message = '') {
+  $('video-status').textContent = message;
+  $('video-status').hidden = !message;
+}
+function nativeMini() {
+  return document.pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture';
+}
+function nativeFullscreen() {
+  const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+  return fullscreenElement === videoPanel || fullscreenElement === video
+    || video.webkitDisplayingFullscreen || video.webkitPresentationMode === 'fullscreen';
+}
+function videoView() {
+  return nativeMini() ? 'mini' : nativeFullscreen() ? 'fullscreen' : videoPanel.dataset.view;
+}
+function syncVideoView() {
+  const mode = videoView();
+  const hasPicture = Boolean(videoTrack && video.videoWidth);
+  $('video-header').hidden = mode === 'normal';
+  $('video-close').hidden = mode === 'normal';
+  $('video-fullscreen').disabled = !hasPicture;
+  $('video-mini').disabled = !hasPicture;
+  for (const name of ['normal', 'fullscreen', 'mini']) {
+    $('video-' + name).setAttribute('aria-pressed', name === mode);
+  }
+}
+function setVideoView(mode) {
+  videoPanel.dataset.view = mode;
+  syncVideoView();
+}
+async function normalVideoView() {
+  setVideoView('normal');
+  showVideoStatus();
+  const actions = [];
+  try {
+    if (document.pictureInPictureElement === video && document.exitPictureInPicture) {
+      actions.push(document.exitPictureInPicture());
+    } else if (nativeMini() && video.webkitSetPresentationMode) {
+      video.webkitSetPresentationMode('inline');
+    }
+    if (nativeFullscreen()) {
+      if (document.fullscreenElement && document.exitFullscreen) actions.push(document.exitFullscreen());
+      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      else if (video.webkitExitFullscreen) video.webkitExitFullscreen();
+      else if (video.webkitSetPresentationMode) video.webkitSetPresentationMode('inline');
+    }
+    await Promise.all(actions);
+  } catch (_) {
+    if (videoTrack) showVideoStatus('Use the browser’s return or close control to exit this video mode.');
+  }
+  syncVideoView();
+}
+async function fullscreenVideo() {
+  if (!videoTrack || !video.videoWidth || nativeFullscreen()) return;
+  if (nativeMini()) await normalVideoView();
+  setVideoView('normal');
+  try {
+    if (videoPanel.requestFullscreen && document.fullscreenEnabled !== false) {
+      await videoPanel.requestFullscreen();
+    } else if (videoPanel.webkitRequestFullscreen) {
+      videoPanel.webkitRequestFullscreen();
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    } else throw Error('Fullscreen is unavailable.');
+    showVideoStatus();
+  } catch (_) {
+    try {
+      if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+        showVideoStatus();
+        return;
+      }
+    } catch (_) {}
+    if (videoTrack) {
+      setVideoView('fullscreen');
+      showVideoStatus('Expanded to fill this browser tab.');
+    }
+  }
+}
+async function miniVideo() {
+  if (!videoTrack || !video.videoWidth || nativeMini()) return;
+  if (nativeFullscreen()) await normalVideoView();
+  setVideoView('normal');
+  showVideoStatus();
+  const track = videoTrack;
+  try {
+    if (document.pictureInPictureEnabled && video.requestPictureInPicture) {
+      await video.requestPictureInPicture();
+    } else if (video.webkitSupportsPresentationMode?.('picture-in-picture') && video.webkitSetPresentationMode) {
+      video.webkitSetPresentationMode('picture-in-picture');
+    } else throw Error('Picture-in-Picture is unavailable.');
+    syncVideoView();
+  } catch (_) {
+    if (videoTrack !== track) return;
+    setVideoView('mini');
+    showVideoStatus('Floating inside this tab. For cross-tab viewing, use the browser’s own Picture-in-Picture control if available.');
+  }
+}
+$('video-normal').onclick = normalVideoView;
+$('video-close').onclick = normalVideoView;
+$('video-fullscreen').onclick = fullscreenVideo;
+$('video-mini').onclick = miniVideo;
+for (const event of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(event, syncVideoView);
+}
+for (const event of ['enterpictureinpicture', 'leavepictureinpicture',
+  'webkitpresentationmodechanged', 'webkitbeginfullscreen', 'webkitendfullscreen']) {
+  video.addEventListener(event, syncVideoView);
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && videoPanel.dataset.view !== 'normal') normalVideoView();
+});
+
+function openAudio() {
+  if (!context) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) throw Error('This browser does not support Web Audio playback.');
+    context = new Audio();
+    gain = context.createGain();
+    limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = .003;
+    limiter.release.value = .18;
+    gain.gain.value = volume / 100;
+    gain.connect(limiter);
+    limiter.connect(context.destination);
+  }
+  return context.resume();
+}
+function detachSource() {
+  if (source) {
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+  clearInterval(ticking);
+}
+function stopPlayback(keepVideoView = false) {
+  request?.abort();
+  request = null;
+  detachSource();
+  if (videoTrack) {
+    videoTrack = null;
+    videoAttempt++;
+    videoFallbackPending = false;
+    video.pause();
+    if (!keepVideoView) {
+      normalVideoView();
+      video.removeAttribute('src');
+      video.load();
+      if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+      videoObjectUrl = null;
+      videoPanel.hidden = true;
+    }
+  }
+  buffer = null;
+  offset = 0;
+  state = 'idle';
+  playbackError = '';
+}
+function mediaDuration() {
+  if (videoTrack) return Number.isFinite(video.duration) ? video.duration : 0;
+  return buffer?.duration || 0;
+}
+function playbackTime() {
+  if (videoTrack) return Number.isFinite(video.currentTime) ? video.currentTime : 0;
+  if (!buffer) return 0;
+  return state === 'playing' ? Math.min(buffer.duration, context.currentTime - startedAt) : offset;
+}
+function startPlayback() {
+  detachSource();
+  source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(gain);
+  if (offset >= buffer.duration) offset = 0;
+  startedAt = context.currentTime - offset;
+  state = 'playing';
+  source.onended = () => {
+    const id = nextId();
+    if (id) selectTrack(id);
+    else {
+      detachSource();
+      state = 'paused';
+      offset = buffer.duration;
+      renderUI();
+    }
+  };
+  source.start(0, offset);
+  ticking = setInterval(renderProgress, 220);
+  renderUI();
+}
+function replaceVideoSource(url, objectUrl = null) {
+  const previous = videoObjectUrl;
+  videoAttempt++;
+  videoObjectUrl = objectUrl;
+  video.src = url;
+  video.load();
+  if (previous) URL.revokeObjectURL(previous);
+}
+async function playVideo(controller) {
+  const attempt = videoAttempt;
+  try {
+    // Start the media element within the user gesture when possible.
+    const audioReady = openAudio();
+    if (!videoNode) {
+      videoNode = context.createMediaElementSource(video);
+      videoNode.connect(gain);
+    }
+    const playing = video.play();
+    await Promise.all([audioReady, playing]);
+  } catch (error) {
+    if (request !== controller || videoAttempt !== attempt || videoFallbackPending) return;
+    if (error.name === 'NotAllowedError' || error.name === 'AbortError') {
+      if (!video.paused) return;
+      state = 'paused';
+      showVideoStatus('Press Play to start or resume this video.');
+      renderUI();
+    } else if (video.error || (error.name === 'NotSupportedError' && videoTrack?.remoteId)) {
+      handleVideoError(controller);
+    } else {
+      video.pause();
+      playbackError = 'Unable to play this MP4. ' + (error.message || 'Try a browser-supported video format.');
+      state = 'error';
+      renderUI();
+    }
+  }
+}
+async function handleVideoError(controller) {
+  if (request !== controller || !videoTrack || videoFallbackPending) return;
+  const track = videoTrack;
+  if (track.remoteId && !videoFallback && video.readyState === 0) {
+    // Drive media normally streams with range requests. Use a Blob if direct playback fails.
+    videoFallback = true;
+    videoFallbackPending = true;
+    const attempt = ++videoAttempt;
+    state = 'loading';
+    showVideoStatus('Direct streaming failed. Loading this video from Drive…');
+    renderUI();
+    try {
+      const response = await fetch(remoteMediaUrl(track), { signal: controller.signal });
+      if (!response.ok) throw Error('Drive returned HTTP ' + response.status + '.');
+      const blob = await response.blob();
+      if (request !== controller || videoAttempt !== attempt) return;
+      const file = blob.type === 'video/mp4' ? blob : new Blob([blob], { type: 'video/mp4' });
+      const url = URL.createObjectURL(file);
+      videoFallbackPending = false;
+      replaceVideoSource(url, url);
+      showVideoStatus();
+      playVideo(controller);
+      return;
+    } catch (error) {
+      if (request !== controller || videoAttempt !== attempt) return;
+      videoFallbackPending = false;
+      playbackError = 'Unable to load the Drive video. ' + (error.message || '');
+    }
+  } else {
+    playbackError = 'Unable to play this MP4. Check the file and the browser’s supported codecs.';
+  }
+  video.pause();
+  state = 'error';
+  showVideoStatus(playbackError);
+  renderUI();
+}
+function loadVideoTrack(track) {
+  stopPlayback(Boolean(videoTrack));
+  scrubbing = false;
+  videoTrack = track;
+  videoFallback = false;
+  videoFallbackPending = false;
+  state = 'loading';
+  const controller = new AbortController();
+  request = controller;
+  videoPanel.hidden = false;
+  $('video-title').textContent = track.name;
+  if (videoPanel.dataset.view !== 'mini') showVideoStatus();
+  try {
+    if (track.remoteId) replaceVideoSource(remoteMediaUrl(track));
+    else {
+      const url = URL.createObjectURL(track.file);
+      replaceVideoSource(url, url);
+    }
+    renderUI();
+    playVideo(controller);
+  } catch (error) {
+    state = 'error';
+    playbackError = error.message || 'Unable to open this MP4.';
+    renderUI();
+  }
+}
+video.addEventListener('playing', () => {
+  if (!videoTrack || videoFallbackPending || video.paused) return;
+  state = 'playing';
+  playbackError = '';
+  if (videoPanel.dataset.view !== 'mini' && videoPanel.dataset.view !== 'fullscreen') showVideoStatus();
+  renderUI();
+});
+video.addEventListener('play', () => {
+  if (videoTrack && context?.state === 'suspended') context.resume().catch(() => {});
+});
+video.addEventListener('pause', () => {
+  if (!videoTrack || video.ended || !video.paused || state !== 'playing') return;
+  state = 'paused';
+  renderUI();
+});
+video.addEventListener('ended', () => {
+  if (!videoTrack || !video.ended) return;
+  const id = nextId();
+  if (id === current?.id) {
+    video.currentTime = 0;
+    playVideo(request);
+  } else if (id) selectTrack(id);
+  else {
+    state = 'paused';
+    renderUI();
+  }
+});
+video.addEventListener('error', () => {
+  if (videoTrack && video.error && request) handleVideoError(request);
+});
+for (const event of ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked']) {
+  video.addEventListener(event, () => {
+    if (videoTrack) {
+      renderProgress();
+      if (event === 'loadedmetadata' || event === 'durationchange') {
+        syncVideoView();
+        $('prev-btn').disabled = !mediaDuration();
+      }
+    }
+  });
+}
+async function loadTrack(track) {
+  if (track.video) { loadVideoTrack(track); return; }
+  stopPlayback();
+  scrubbing = false;
+  state = 'loading';
+  const controller = new AbortController();
+  request = controller;
+  renderUI();
+  try {
+    const ready = openAudio();
+    await ready;
+    if (request !== controller) return;
+    let bytes;
+    if (track.remoteId) {
+      const url = remoteMediaUrl(track);
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw Error('Drive returned HTTP ' + response.status + ' for this audio file.');
+      bytes = await response.arrayBuffer();
+    } else bytes = await track.file.arrayBuffer();
+    if (request !== controller) return;
+    const decoded = await context.decodeAudioData(bytes);
+    if (request !== controller) return;
+    buffer = decoded;
+    startPlayback();
+  } catch (error) {
+    if (request !== controller) return;
+    playbackError = error.message || 'This browser could not decode the audio.';
+    state = 'error';
+    renderUI();
+  }
+}
+async function togglePlayback() {
+  if (state === 'loading') return;
+  if (!current) { playNext(); return; }
+  if (videoTrack) {
+    if (state === 'error') { loadVideoTrack(current); return; }
+    if (video.paused || video.ended) {
+      if (video.ended) video.currentTime = 0;
+      await playVideo(request);
+    } else video.pause();
+    return;
+  }
+  if (state === 'playing') {
+    offset = playbackTime();
+    detachSource();
+    state = 'paused';
+    renderUI();
+    return;
+  }
+  if (!buffer && playable(current)) { selectTrack(current.id); return; }
+  if (!buffer) { playNext(); return; }
+  try { await openAudio(); if (buffer && state === 'paused') startPlayback(); }
+  catch (error) { playbackError = error.message; state = 'error'; renderUI(); }
+}
+function seek(time) {
+  if (videoTrack) {
+    const duration = mediaDuration();
+    if (duration) {
+      video.currentTime = Math.max(0, Math.min(time, duration));
+      renderProgress();
+    }
+    return;
+  }
+  if (!buffer) return;
+  offset = Math.max(0, Math.min(time, buffer.duration));
+  if (state === 'playing') {
+    if (offset >= buffer.duration) playNext();
+    else startPlayback();
+  } else renderProgress();
+}
+const seekSlider = $('seek-slider');
+seekSlider.oninput = () => {
+  scrubbing = true;
+  $('cur-time').textContent = formatTime(Number(seekSlider.value));
+};
+seekSlider.onchange = () => { scrubbing = false; seek(Number(seekSlider.value)); };
+seekSlider.onpointercancel = () => { scrubbing = false; renderProgress(); };
+function formatTime(time) {
+  const seconds = Math.floor(time || 0);
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+function renderProgress() {
+  const duration = mediaDuration();
+  seekSlider.disabled = !duration;
+  seekSlider.max = duration;
+  $('tot-time').textContent = formatTime(duration);
+  if (scrubbing) return;
+  const time = playbackTime();
+  seekSlider.value = time;
+  $('cur-time').textContent = formatTime(time);
+}
+function setVolume(value) {
+  volume = Number(value);
+  $('volume-slider').value = volume;
+  $('volume-value').value = volume + '%';
+  $('volume-slider').setAttribute('aria-valuetext', volume + ' percent');
+  if (gain) gain.gain.setTargetAtTime(volume / 100, context.currentTime, .018);
+}
+$('volume-slider').oninput = event => setVolume(event.target.value);
+$('volume-reset').onclick = () => setVolume(100);
+setVolume(100);
+$('play-btn').onclick = togglePlayback;
+$('prev-btn').onclick = playPrevious;
+$('next-btn').onclick = playNext;
+$('shuffle-btn').onclick = () => {
+  shuffle = !shuffle;
+  queueOrder = shuffle ? shuffleOrder(queueOrder)
+    : rotateAfter([...songs.values()].sort(sortSongs).map(song => song.id), current?.id);
+  renderUI();
+};
+
+let moveId;
+function openMove(song) {
+  moveId = song.id;
+  $('move-track').textContent = song.name;
+  $('move-position').value = 'top';
+  const targets = priority.filter(id => id !== song.id);
+  $('move-target').replaceChildren(...targets.map(id => {
+    const target = songs.get(id);
+    return new Option(target.name + ' / ' + target.path, id);
+  }));
+  for (const option of $('move-position').options) {
+    if (option.value === 'before' || option.value === 'after') option.disabled = !targets.length;
+  }
+  updateMoveTarget();
+  $('move-dialog').showModal();
+}
+function updateMoveTarget() {
+  const relative = ['before', 'after'].includes($('move-position').value);
+  $('move-target-field').hidden = !relative;
+  $('move-target').required = relative;
+}
+$('move-position').onchange = updateMoveTarget;
+$('move-cancel').onclick = () => $('move-dialog').close();
+$('move-form').onsubmit = event => {
+  event.preventDefault();
+  const position = $('move-position').value;
+  const target = $('move-target').value;
+  if (priority.includes(moveId)) {
+    const rest = priority.filter(id => id !== moveId);
+    const anchor = rest.indexOf(target);
+    if (position === 'top') rest.unshift(moveId);
+    if (position === 'bottom') rest.push(moveId);
+    if ((position === 'before' || position === 'after') && anchor >= 0) {
+      rest.splice(anchor + (position === 'after' ? 1 : 0), 0, moveId);
+    }
+    priority = rest;
+  }
+  $('move-dialog').close();
+  renderUI();
+  const row = [...(displayTab === 'queue' ? $('queue-view') : $('library-view')).children]
+    .find(element => element.dataset.songId === moveId);
+  row?.querySelector('.move, .prioritize, .pick')?.focus();
+};
+
+function rowButton(text, className, label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = text;
+  button.className = className;
+  if (label) button.setAttribute('aria-label', label);
+  button.onclick = action;
+  return button;
+}
+function buildRow(song, index) {
+  const active = current?.id === song.id;
+  const prioritized = priority.includes(song.id);
+  const row = document.createElement('div');
+  row.className = 'row' + (active ? ' current' : '');
+  row.dataset.songId = song.id;
+  const pick = rowButton('', 'pick', 'Play ' + song.name, () => selectTrack(song.id));
+  if (active) pick.setAttribute('aria-current', 'true');
+  const number = document.createElement('small');
+  number.textContent = active ? '▶' : index + 1;
+  const details = document.createElement('span');
+  const name = document.createElement('b');
+  name.textContent = song.name;
+  const meta = document.createElement('small');
+  const tags = tagsFor(song);
+  meta.textContent = [active ? 'Current' : prioritized ? 'Prioritized' : null, song.video ? 'MP4' : null, song.path, ...tags]
+    .filter(Boolean).join(' · ');
+  details.append(name, meta);
+  pick.append(number, details);
+  row.append(pick);
+  if (active) return row;
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  if (prioritized) {
+    actions.append(rowButton('Move', 'move', 'Move ' + song.name, () => openMove(song)));
+  } else {
+    actions.append(rowButton('Prioritize', 'prioritize', 'Prioritize ' + song.name, () => {
+      if (!priority.includes(song.id)) priority.push(song.id);
+      removed.delete(song.id);
+      renderUI();
+    }));
+  }
+  if (prioritized || displayTab === 'queue') {
+    actions.append(rowButton('×', 'remove', 'Remove ' + song.name + ' from queue', () => {
+      priority = priority.filter(id => id !== song.id);
+      removed.add(song.id);
+      renderUI();
+    }));
+  }
+  row.append(actions);
+  return row;
+}
+
+function renderLists() {
+  const currentMatches = current && playable(current) && matchesSearch(current);
+  const priorities = new Set(priority);
+  const queue = [...(currentMatches ? [current] : []),
+    ...[...priority, ...queueOrder.filter(id => !priorities.has(id))]
+      .filter(id => current?.id !== id && !removed.has(id))
+      .map(id => songs.get(id))
+      .filter(song => song && playable(song) && matchesSearch(song))
+  ];
+  const library = [...songs.values()].filter(song => playable(song) && matchesSearch(song)).sort(sortSongs);
+  $('queue-count').textContent = queue.length;
+  $('lib-count').textContent = library.length;
+  $('clear-search').disabled = !searchInput.value;
+  const target = $(displayTab + '-view');
+  const list = displayTab === 'queue' ? queue : library;
+  const scroll = target.scrollTop;
+  const focused = target.contains(document.activeElement) ? document.activeElement : null;
+  const rowId = focused?.closest('.row')?.dataset.songId;
+  const actionClass = focused?.className;
+  if (list.length) {
+    const fragment = document.createDocumentFragment();
+    list.forEach((song, index) => fragment.append(buildRow(song, index)));
+    target.replaceChildren(fragment);
+    const focusRow = rowId && [...target.children].find(row => row.dataset.songId === rowId);
+    if (focusRow) (focusRow.querySelector('.' + actionClass) || focusRow.querySelector('.pick'))?.focus({ preventScroll: true });
+  } else {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = !songs.size ? 'Add music to start.' : 'No songs match this view.';
+    target.replaceChildren(empty);
+  }
+  target.scrollTop = scroll;
+}
+function renderUI() {
+  $('now-title').textContent = current
+    ? (state === 'loading' ? 'Loading ' : '') + current.name
+    : 'Ready to play';
+  $('now-folder').textContent = playbackError || current?.path || 'Mount a Drive folder or add local audio or MP4 files.';
+  $('now-folder').classList.toggle('error', Boolean(playbackError));
+  $('play-btn').textContent = state === 'playing' ? 'Pause' : state === 'error' ? 'Retry' : 'Play';
+  $('play-btn').disabled = state === 'loading' || (!buffer && !videoTrack && !nextId());
+  $('next-btn').disabled = !nextId();
+  $('prev-btn').disabled = !current || !mediaDuration();
+  $('clear-all-btn').disabled = !songs.size && !mountFetch;
+  $('shuffle-btn').setAttribute('aria-pressed', shuffle);
+  syncVideoView();
+  renderProgress();
+  renderLists();
+}
+
+function selectTab(tab, focus = false) {
+  displayTab = tab;
+  for (const name of ['queue', 'library']) {
+    const active = name === tab;
+    const button = $('tab-' + name);
+    button.setAttribute('aria-selected', active);
+    button.tabIndex = active ? 0 : -1;
+    $(name + '-view').hidden = !active;
+    if (active && focus) button.focus();
+  }
+  renderLists();
+}
+for (const tab of ['queue', 'library']) $('tab-' + tab).onclick = () => selectTab(tab);
+$('tab-queue').parentElement.onkeydown = event => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const next = event.key === 'Home' ? 'queue' : event.key === 'End' ? 'library'
+    : displayTab === 'queue' ? 'library' : 'queue';
+  selectTab(next, true);
+};
+searchInput.oninput = renderLists;
+$('clear-search').onclick = () => {
+  searchInput.value = '';
+  searchInput.focus();
+  renderLists();
+};
+messageFilter.onchange = renderUI;
+
+let catalog = new Map();
+let sheetToken;
+let clientScript;
+const sheetScope = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+const oauthClient = $('oauth-client');
+oauthClient.value = readSetting('sync_util_oauth_client') || '';
+oauthClient.onchange = () => saveSetting('sync_util_oauth_client', oauthClient.value.trim());
+const sheetIdInput = $('sheet-id');
+const sheetLink = $('sheet-link');
+sheetIdInput.value = readSetting('sync_util_sheet_id') || '';
+function readSheetId() {
+  const id = sheetIdInput.value.trim();
+  return /^[\w-]+$/.test(id) ? id : '';
+}
+function updateSheetLink() {
+  const id = readSheetId();
+  if (id) sheetLink.href = 'https://docs.google.com/spreadsheets/d/' + id + '/edit';
+  else sheetLink.removeAttribute('href');
+  sheetLink.hidden = !id;
+}
+sheetIdInput.oninput = updateSheetLink;
+sheetIdInput.onchange = () => saveSetting('sync_util_sheet_id', readSheetId());
+updateSheetLink();
+function loadIdentityScript() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  if (!clientScript) {
+    clientScript = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = () => { clientScript = null; script.remove(); reject(Error('Google sign-in could not load.')); };
+      document.head.append(script);
+    });
+  }
+  return clientScript;
+}
+
+function applyCatalog(rows) {
+  const previous = messageFilter.value;
+  const tagNames = new Map();
+  const next = new Map();
+  for (const [rawId, rawPrimary, rawSecondary] of rows) {
+    const id = String(rawId || '').trim();
+    if (!id) continue;
+    const tags = [rawPrimary, rawSecondary].flatMap(value => String(value || '').split(/[,;|]/))
+      .map(tag => tag.trim()).filter(Boolean).map(tag => {
+        const key = tag.toLocaleLowerCase();
+        if (!tagNames.has(key)) tagNames.set(key, tag);
+        return tagNames.get(key);
+      });
+    if (tags.length) next.set(id, [...new Set([...(next.get(id) || []), ...tags])]);
+  }
+  catalog = next;
+  const tags = [...tagNames.values()].sort((a, b) => a.localeCompare(b));
+  messageFilter.replaceChildren(new Option('All messages', ''), ...tags.map(tag => new Option(tag, tag)));
+  messageFilter.value = tags.includes(previous) ? previous : '';
+}
+async function refreshCatalog() {
+  const id = readSheetId();
+  if (!id) {
+    $('catalog-note').textContent = 'Enter a valid Song Directory spreadsheet ID or load a CSV.';
+    sheetIdInput.focus();
+    return;
+  }
+  const link = new URL('https://sheets.googleapis.com/v4/spreadsheets/' + id + '/values/'
+    + encodeURIComponent("'Song Directory'!D5:G"));
+  const options = { cache: 'no-store' };
+  if (sheetToken) options.headers = { Authorization: 'Bearer ' + sheetToken };
+  else {
+    const key = apiKeyInput.value.trim();
+    if (!key) {
+      $('catalog-note').textContent = 'Use a Sheets-enabled API key for an accessible Sheet, or connect the private Sheet with Google sign-in. Current tags are still available.';
+      return;
+    }
+    link.searchParams.set('key', key);
+  }
+  $('refresh-sheet').disabled = true;
+  $('catalog-note').textContent = 'Reading the song directory…';
+  try {
+    const data = await getJson(link, options);
+    applyCatalog(readDirectoryRows(data.values || []));
+    renderUI();
+    $('catalog-note').textContent = 'Live Google Sheet loaded. ' + catalog.size + ' tagged tracks.';
+  } catch (error) {
+    if (error.status === 401) sheetToken = null;
+    $('catalog-note').textContent = error.status
+      ? 'Live refresh unavailable (' + error.status + '). Current tags are still available. For a private Sheet, connect with Google sign-in.'
+      : error.message + ' Current tags are still available.';
+  } finally {
+    $('refresh-sheet').disabled = false;
+  }
+}
+$('refresh-sheet').onclick = refreshCatalog;
+function readDirectoryRows(values) {
+  const titleIndex = values.findIndex(row => row.includes('Drive File ID')
+    && row.includes('Song Message') && row.includes('Second Message'));
+  if (titleIndex < 0) throw Error('The Song Directory tab needs its original ID and message column headers.');
+  const header = values[titleIndex];
+  const columns = ['Drive File ID', 'Song Message', 'Second Message'].map(name => header.indexOf(name));
+  return values.slice(titleIndex + 1).map(row => columns.map(index => row[index]));
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const value = text[i];
+    if (value === '"') {
+      if (quoted && text[i + 1] === '"') { field += '"'; i++; }
+      else if (quoted || !field) quoted = !quoted;
+      else field += value;
+    } else if (!quoted && value === ',') {
+      row.push(field);
+      field = '';
+    } else if (!quoted && (value === '\n' || value === '\r')) {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+      if (value === '\r' && text[i + 1] === '\n') i++;
+    } else field += value;
+  }
+  if (quoted) throw Error('The CSV ends inside a quoted field.');
+  if (row.length || field) rows.push([...row, field]);
+  return rows;
+}
+$('load-sheet-csv').onclick = () => $('sheet-csv').click();
+$('sheet-csv').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const text = (await file.text()).replace(/^\uFEFF/, '');
+    applyCatalog(readDirectoryRows(parseCsv(text)));
+    renderUI();
+    $('catalog-note').textContent = 'Sheet CSV loaded for this session. ' + catalog.size + ' tagged tracks.';
+  } catch (error) {
+    $('catalog-note').textContent = error.message + ' Current tags are still available.';
+  } finally { event.target.value = ''; }
+};
+$('catalog-settings').addEventListener('toggle', () => {
+  if ($('catalog-settings').open && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    loadIdentityScript().catch(() => {});
+  }
+});
+$('connect-sheet').onclick = async () => {
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+    $('catalog-note').textContent = 'Private live access needs HTTPS or localhost. You can still import a Song Directory CSV.';
+    return;
+  }
+  if (!readSheetId()) {
+    $('catalog-note').textContent = 'Enter a valid Song Directory spreadsheet ID first.';
+    sheetIdInput.focus();
+    return;
+  }
+  const clientId = oauthClient.value.trim();
+  if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
+    $('catalog-note').textContent = 'Enter a Google Web OAuth client ID with this page’s origin authorized.';
+    oauthClient.focus();
+    return;
+  }
+  try {
+    await loadIdentityScript();
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId, scope: sheetScope, include_granted_scopes: false,
+      callback: response => {
+        if (!response.access_token) {
+          $('catalog-note').textContent = 'Google sign-in did not grant Sheet access. Current tags are still available.';
+          return;
+        }
+        sheetToken = response.access_token;
+        refreshCatalog();
+      },
+      error_callback: () => {
+        $('catalog-note').textContent = 'Google sign-in was interrupted. Current tags are still available.';
+      }
+    });
+    client.requestAccessToken();
+  } catch (error) { $('catalog-note').textContent = error.message; }
+};
+
+applyCatalog([]);
+renderSources();
+renderUI();
+</script>
+</body>
+</html>
