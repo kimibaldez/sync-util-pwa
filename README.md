@@ -28,6 +28,8 @@ Use a separate test key restricted to Google Drive API and your Pages website re
 
 Enter the key and one or more folder links or IDs and tap **Load / refresh**. Pause the demo first or choose **View saved queue** afterwards. The queue follows recursive folder order. Re-enter the key after reopening to stream and trigger a background refresh. Manual refresh reads the folder field. An incomplete, failed or empty scan keeps the last index. Clear sources removes the saved index and session key.
 
+Resume depends on seekable media. In desktop Chromium a mock full-file response without byte ranges failed the position check. With byte ranges enabled, the mock restored the saved position. Check the actual Drive endpoint on each phone.
+
 Local storage holds unencrypted IDs, names, queue order, current selection and position, subject to browser quotas and eviction. Other scripts on the same origin can access storage. No credentials are saved by the app. The masked key remains visible to browser tools and Google through request URLs. Avoid saving it in autofill or sharing logs. Only the shell and generated demos are cached by the service worker. Drive playback needs connectivity and browser media buffering may vary.
 
 ## Device test sheet

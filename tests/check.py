@@ -41,7 +41,12 @@ with sync_playwright() as pw:
         request = route.request
         folder = "application/vnd.google-apps.folder"
         if "alt=media" in request.url:
-            route.fulfill(path=Path("docs/pulse.mp3"), content_type="audio/mpeg")
+            data = Path("docs/pulse.mp3").read_bytes()
+            start = int(request.headers.get("range", "bytes=0-").split("=")[1].split("-")[0])
+            route.fulfill(status=206, body=data[start:], content_type="audio/mpeg", headers={
+                "Accept-Ranges": "bytes",
+                "Content-Range": f"bytes {start}-{len(data)-1}/{len(data)}",
+            })
         elif "pageToken=" in request.url:
             route.fulfill(json={"files": [{"id":"last","name":"Last.mp3"}]})
         elif "child" in request.url:
